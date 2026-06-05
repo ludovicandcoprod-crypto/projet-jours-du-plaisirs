@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application - Jour du Plaisir</title>
+    <style>
+        :root {
+            --primary: #e67e22;
+            --primary-light: #f39c12;
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --border: #dcdde1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 15px;
+        }
+
+        .rules {
+            font-size: 13px;
+            color: var(--text-light);
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(230, 126, 34, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .log-section {
+            margin-top: 20px;
+            border-top: 2px solid var(--bg);
+            padding-top: 15px;
+        }
+
+        .log-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .step-log {
+            background: var(--bg);
+            padding: 10px 15px;
+            border-left: 4px solid var(--primary-light);
+            margin-bottom: 8px;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .result-card {
+            background: #fff8f2;
+            border: 2px dashed var(--primary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .result-card h2 {
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .result-main {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-sub {
+            font-size: 16px;
+            color: #d35400;
+            font-style: italic;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 25px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-5px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>?? Jour du Plaisir</h1>
+    
+    <div class="rules">
+        <strong>Règlement :</strong> Un seul plaisir principal à la fois. Le premier dé détermine le nombre de jours d'attente, le deuxième dé définit la catégorie. Des sous-tirages automatiques s'effectuent selon les règles de votre projet.
+    </div>
+
+    <div class="btn-container">
+        <button onclick="lancerLeJourDuPlaisir()">?? Lancer les Dés !</button>
+    </div>
+
+    <div id="result-zone"></div>
+    
+    <div class="log-section" id="log-section" style="display: none;">
+        <div class="log-title">Déroulement des lancers :</div>
+        <div id="logs"></div>
+    </div>
+
+    <div class="footer-note">RÈGLEMENT : UN SEULE PLAISIRS PRINCIPALES A LA FOIS</div>
+</div>
+
+<script>
+// --- DONNÉES DU PROJET ---
+
+const categoriesPrincipales = {
+    1: "Parc",
+    2: "Vieille ville ou village",
+    3: "Shopping",
+    4: "Bord de mer",
+    5: "Place Garibaldi",
+    6: "Lieux culturels"
+};
+
+const shoppingThemes = {
+    1: "Aliments",
+    2: "Boissons",
+    3: "Décorations",
+    4: "Lego",
+    5: "Playmobil",
+    6: "Plan Blay Foldex"
+};
+
+const parcs = {
+    1: ["Promenade du Paillon", "Parc du Mont Boron", "Parc d'Estienne d'Orves", "Parc Phoenix", "Square Jean-Baptiste Carpeaux", "Parc du Ray"],
+    2: ["Parc Castel des Deux Rois", "Colline du Château", "Jardin des Arènes de Cimiez", "Promenade canal de Gairaut", "Parc du Vinaigrier", "Jardin Albert 1er"],
+    3: ["Parc Paradisio", "Parc Général Lécuyer", "Jardin Botanique", "Parc Jacques Lécuyer", "Jardin du Monastère de Cimiez", "Jardin Alsace-Lorraine"],
+    4: ["Square Barons de Berre", "Parc Jean Moreno", "Jardin Léopold Sédar-Senghor", "Esplanade Georges Pompidou", "Parc d'attractions Carol de Roumanie", "Place Notre-Dame"],
+    5: ["Jardin Saint-Jean d'Angely", "Jardin Maurice Mouchan", "Parc Docteur Jean Guillaud", "Jardin Charles Caressa", "Parc jardin Nikaïa", "Square de l’Escadrille Normandie-Niemen"],
+    6: ["Jardin Charles Dalmas", "Square Alziari de Malaussena", "Parc des Tripodes", "Canal de Drap", "Parc de Vaugrenier", "Parc route de Turin"]
+};
+
+const lieuxCulturels = {
+    1: ["Musée Matisse", "Musée de Préhistoire de Terra Amata", "Villa Masséna", "Musée National du Sport", "Musée de la Photographie Charles Nègre", "Musée du Palais Lascaris"],
+    2: ["Musée des Arts Asiatiques", "Musée National Marc Chagall", "Musée Archéologie Nice Cimiez", "Musée d'Art Naïf", "Musée des Beaux-Arts", "Prieuré du Vieux Logis"],
+    3: ["Palais des Arts Jules Chéret", "Musée Franciscain de Cimiez", "Musée de l'Illusion", "MAMAC", "Muséum d'Histoire Naturelle", "Bibliothèque de Cimiez"],
+    4: ["Théâtre Lino Ventura", "Bibliothèque Saint-Roch", "Bibliothèque de Magnan", "Bibliothèque Caucade", "Bibliothèque du Port", "Bibliothèque Louis Nucera"],
+    5: ["TNN", "Théâtre L'Alphabet", "Théâtre de la Cité", "Le 109", "Théâtre des Oiseaux", "Opéra de Nice"],
+    6: ["Théâtre Francis Gag", "Théâtre de Verdure", "Palais Nikaïa", "Pathé Masséna", "Pathé Gare du Sud", "Pathé Lingostière"]
+};
+
+const bordDeMer = ["Nice", "St Jean Cap Ferrat", "St Laurent du Var", "Villefranche sur mer", "Beaulieu sur mer", "Eze"];
+
+const vieilleVilleVillage = ["Vieille ville de Nice", "Vieille ville de Villefranche sur mer", "Contes", "Coaraze", "Châteauneuf-Villevieille", "Autre suggestions", "Lucéram", "Peillon", "Blausasc"];
+
+const shoppingLieux = ["Leclerc", "Carrefour TNL", "Fnac", "Nice Étoile", "Zeeman", "Fast food"];
+
+const boissons = {
+    1: ["Coca-Cola", "Pepsi", "Orangina", "Pago", "Oasis", "Iced Tea"],
+    2: ["Schweppes", "Red Bull ou Monster", "Tourtel Twist", "Eau pétillante", "Fanta", "7up"],
+    3: ["Sprite", "Yop", "Actimel", "Yaourt à boire", "Jus de fruits", "Panaché"],
+    4: ["Badoit", "Lipton", "Volvic Juicy", "Alpro", "Sunny Delight", "Powerade"],
+    5: ["Fruit Shoot", "Pom'Pote", "Capri-Sun", "Pulco", "Ocean Spray", "Tropico"],
+    6: ["Tropicana", "Starbucks", "Dr Pepper", "San Pellegrino", "Perrier", "Andros"]
+};
+
+const aliments = {
+    1: ["Goût Barbecue", "Vinaigre", "Ketchup", "Paprika", "Emmental", "Socca Chips"],
+    2: ["Kinder Surprise", "Haribo", "Donut", "Tic Tac", "Ricola", "Kinder Country"],
+    3: ["Maoam", "Kit Kat", "Mars", "Bounty", "Carambar", "Skittles"],
+    4: ["Célébrations", "Kinder Bueno", "Kinder Délice", "Kinder Joy", "Kinder Maxi", "Mikado"],
+    5: ["Apéricube", "Kiri", "Babybel", "La Vache qui rit", "Ferrero", "Milka"],
+    6: ["Oreo", "Lu", "Kinder Pingui", "Biscuit Spéculoos Lotus", "Biscuit Kinder", "Lego / Divers"]
+};
+
+const legoThemes = {
+    1: ["Classic", "Creator 3 en 1", "DC", "Moi Moche et Méchant", "Dreamzzz", "Duplo"],
+    2: ["Peppa Pig", "Editions", "Educations", "Friends", "Fortnite", "Gabby et la maison magique"],
+    3: ["Icons", "Ideas", "Le Seigneur des Anneaux", "Minifigures", "Nike", "Ninjago"],
+    4: ["One Piece", "Pokémon", "Powered Up", "Serious Play", "Sonic", "Speed Champions"],
+    5: ["Technic", "The Legend of Zelda", "Mercredi", "Wicked", "Monkie Kid", "Autres"],
+    6: ["City", "Minecraft", "Star Wars", "Harry Potter", "Mario", "Disney / Jurassic / Architecture"] // Combiné / simplifié selon vos listes textuelles
+};
+
+const legoCityProduits = [
+    "Un dîner en centre-ville", "L'hôtel boutique", "La place de l'assemblée", "Muséum d'histoire naturelle", "Le club de jazz",
+    "Le commissariat de police", "Le garage du coin", "Le palace cinéma", "La librairie", "Le bureau du détective",
+    "Le restaurant parisien", "L'animalerie", "Le grand magasin", "La brigade des pompiers", "La bâtisse Tudor",
+    "La rue commerçante", "Le café français", "Le jardin botanique", "Riviera italienne"
+];
+
+const playmobilThemes = {
+    1: ["Animals et Friends", "Sports et Action", "Astérix", "Christmas", "City Action", "City Life"],
+    2: ["Collector Cars", "Color", "Country", "Dinos", "Dollhouse", "Dragons"],
+    3: ["Duopack", "ESA", "Ferrari", "My Figure", "Special Plus", "Funstars"],
+    4: ["Gift Set", "Héros", "History", "Horse of Waterfall", "Playmobil Junior", "Knight Rider"],
+    5: ["Magic Unicorn", "Magnum Ferrari", "Miraculous", "Monster High", "My Life", "Oeufs"],
+    6: ["Novelmore", "Offroad Cars", "Pirates", "Playmobil Princesses", "Western", "Wild Life"]
+};
+
+// --- LOGIQUE DE L'APPLICATION ---
+
+let logs = [];
+
+function de6() {
+    return Math.floor(Math.random() * 6) + 1;
+}
+
+function ajouterLog(texte) {
+    logs.push(texte);
+}
+
+function afficherLogs() {
+    const logSection = document.getElementById("log-section");
+    const logContainer = document.getElementById("logs");
+    logContainer.innerHTML = "";
+    logs.forEach(log => {
+        const div = document.createElement("div");
+        div.className = "step-log";
+        div.innerText = log;
+        logContainer.appendChild(div);
+    });
+    logSection.style.display = "block";
+}
+
+function lancerLeJourDuPlaisir() {
+    logs = [];
+    let nombreDeJours = de6();
+    let deCategorie = de6();
+    
+    ajouterLog(`?? Premier tirage global : Dé 1 (Jours) = ${nombreDeJours} | Dé 2 (Catégorie) = ${deCategorie}`);
+    
+    let categorieChoisie = categoriesPrincipales[deCategorie];
+    let detailPlaisir = "";
+    
+    // Traitement selon la catégorie principale
+    if (deCategorie === 1) { // PARC
+        let deParc = de6();
+        let listeParcs = parcs[deParc];
+        let choixParc = listeParcs[Math.floor(Math.random() * listeParcs.length)];
+        ajouterLog(`?? Catégorie Parcs : Dé sous-groupe = ${deParc}. Sélectionné : ${choixParc}`);
+        detailPlaisir = `Parc : ${choixParc}`;
+        
+    } else if (deCategorie === 2) { // VIEILLE VILLE OU VILLAGE
+        let choixVillage = vieilleVilleVillage[Math.floor(Math.random() * vieilleVilleVillage.length)];
+        ajouterLog(`??? Catégorie Vieille Ville / Village. Sélectionné : ${choixVillage}`);
+        if(choixVillage === "Autre suggestions") {
+            let deuxiemeEssai = vieilleVilleVillage[Math.floor(Math.random() * (vieilleVilleVillage.length - 1))];
+            choixVillage = `Autre Suggestion -> ${deuxiemeEssai}`;
+            ajouterLog(`?? Redirection Autre suggestion : ${deuxiemeEssai}`);
+        }
+        detailPlaisir = `Lieu : ${choixVillage}`;
+        
+    } else if (deCategorie === 3) { // SHOPPING
+        let deShopTheme = de6();
+        let themeShopping = shoppingThemes[deShopTheme];
+        ajouterLog(`??? Catégorie Shopping : Dé thème = ${deShopTheme} (${themeShopping})`);
+        
+        // Sélection du lieu de shopping de base
+        let lieuShopping = shoppingLieux[Math.floor(Math.random() * shoppingLieux.length)];
+        
+        if (themeShopping === "Aliments") {
+            let deCat = de6();
+            let listeAliments = aliments[deCat];
+            let produit = listeAliments[Math.floor(Math.random() * listeAliments.length)];
+            ajouterLog(`?? Shopping Aliments : Dé sous-catégorie = ${deCat}. Produit choisi : ${produit}`);
+            detailPlaisir = `Shopping (${lieuShopping}) - Thème Aliments : ${produit}`;
+            
+        } else if (themeShopping === "Boissons") {
+            let deCat = de6();
+            let listeBoissons = boissons[deCat];
+            let produit = listeBoissons[Math.floor(Math.random() * listeBoissons.length)];
+            ajouterLog(`?? Shopping Boissons : Dé sous-catégorie = ${deCat}. Produit choisi : ${produit}`);
+            detailPlaisir = `Shopping (${lieuShopping}) - Thème Boisson : ${produit}`;
+            
+        } else if (themeShopping === "Lego") {
+            let deCat = de6();
+            let listeLego = legoThemes[deCat];
+            let themeLego = listeLego[Math.floor(Math.random() * listeLego.length)];
+            ajouterLog(`?? Shopping Lego : Dé sous-thème = ${deCat}. Thème sélectionné : ${themeLego}`);
+            
+            if (themeLego.toLowerCase().includes("city")) {
+                let produitCity = legoCityProduits[Math.floor(Math.random() * legoCityProduits.length)];
+                ajouterLog(`??? Spécificité LEGO City ! Boite tirée : ${produitCity}`);
+                themeLego = `Lego City - ${produitCity}`;
+            }
+            detailPlaisir = `Shopping (${lieuShopping}) - ${themeLego}`;
+            
+        } else if (themeShopping === "Playmobil") {
+            let deCat = de6();
+            let listePlaymo = playmobilThemes[deCat];
+            let themePlaymo = listePlaymo[Math.floor(Math.random() * listePlaymo.length)];
+            ajouterLog(`?? Shopping Playmobil : Dé sous-thème = ${deCat}. Thème sélectionné : ${themePlaymo}`);
+            detailPlaisir = `Shopping (${lieuShopping}) - Playmobil : ${themePlaymo}`;
+            
+        } else {
+            // Décorations ou Plan Blay Foldex (-1 ou -6 relance selon les règles du texte)
+            ajouterLog(`?? Thème Shopping direct sans sous-produit (${themeShopping}).`);
+            detailPlaisir = `Shopping (${lieuShopping}) - Thème : ${themeShopping}`;
+        }
+        
+    } else if (deCategorie === 4) { // BORD DE MER
+        let choixMer = bordDeMer[Math.floor(Math.random() * bordDeMer.length)];
+        ajouterLog(`?? Catégorie Bord de mer. Sélectionné : ${choixMer}`);
+        detailPlaisir = `Plage / Balade à : ${choixMer}`;
+        
+    } else if (deCategorie === 5) { // PLACE GARIBALDI
+        ajouterLog(`???? Catégorie fixe : Place Garibaldi`);
+        detailPlaisir = `Destination : Place Garibaldi (Nice)`;
+        
+    } else if (deCategorie === 6) { // LIEUX CULTURELS
+        let deCulture = de6();
+        let listeCulture = lieuxCulturels[deCulture];
+        let choixCulture = listeCulture[Math.floor(Math.random() * listeCulture.length)];
+        ajouterLog(`??? Catégorie Culture : Dé sous-groupe = ${deCulture}. Sélectionné : ${choixCulture}`);
+        detailPlaisir = `Visite : ${choixCulture}`;
+    }
+
+    // Affichage final du résultat
+    const resultZone = document.getElementById("result-zone");
+    resultZone.innerHTML = `
+        <div class="result-card">
+            <h2>? Résultat du Tirage ?</h2>
+            <div class="result-main">?? Le jour du plaisir aura lieu dans : <span style="color:var(--primary); font-size:22px;">${nombreDeJours} jour(s)</span></div>
+            <div class="result-sub">?? Type de plaisir : ${categorieChoisie}</div>
+            <div style="margin-top:15px; font-weight:bold; font-size:16px; color:#2c3e50;">?? ${detailPlaisir}</div>
+        </div>
+    `;
+    
+    afficherLogs();
+}
+</script>
+
+</body>
+</html>
